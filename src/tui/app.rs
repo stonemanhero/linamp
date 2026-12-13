@@ -7,6 +7,7 @@ use crate::playlist::{
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers, MouseButton, MouseEvent, MouseEventKind};
 use rand::Rng;
 use ratatui::layout::Rect;
+use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -32,6 +33,8 @@ pub struct BrowserModal {
     pub selected: usize,
     pub scroll: usize,
     pub show_hidden: bool,
+    pub added_paths: HashSet<PathBuf>,
+    pub feedback: Option<(String, bool)>, // (message, is_success)
 }
 
 impl BrowserModal {
@@ -49,6 +52,8 @@ impl BrowserModal {
             selected: 0,
             scroll: 0,
             show_hidden: false,
+            added_paths: HashSet::new(),
+            feedback: None,
         };
         modal.reload();
         modal
@@ -479,10 +484,10 @@ impl App {
         self.save();
     }
 
-    pub fn add_path(&mut self, path: &Path) {
+    pub fn add_path(&mut self, path: &Path) -> usize {
         if !path.exists() {
             self.set_toast(format!("Path not found: {}", shorten_home(path)));
-            return;
+            return 0;
         }
         let added = add_path_to_tracks(&mut self.tracks, path);
         if added > 0 {
@@ -499,6 +504,7 @@ impl App {
                 shorten_home(path)
             ));
         }
+        added
     }
 
     pub fn open_browser(&mut self) {
@@ -811,7 +817,14 @@ impl App {
                             self.overlay = Overlay::Browser(modal);
                         } else {
                             self.last_browse_dir = modal.current_dir.clone();
-                            self.add_path(&entry.path);
+                            let added = self.add_path(&entry.path);
+                            let canon = fs::canonicalize(&entry.path).unwrap_or(entry.path.clone());
+                            modal.added_paths.insert(canon);
+                            modal.feedback = if added > 0 {
+                                Some((format!("✓ Added {}", entry.name), true))
+                            } else {
+                                Some((format!("Already in playlist: {}", entry.name), false))
+                            };
                             self.overlay = Overlay::Browser(modal);
                         }
                     } else {
@@ -822,7 +835,25 @@ impl App {
                     if let Some(entry) = modal.entries.get(modal.selected).cloned() {
                         if !entry.is_parent {
                             self.last_browse_dir = modal.current_dir.clone();
-                            self.add_path(&entry.path);
+                            let added = self.add_path(&entry.path);
+                            let canon = fs::canonicalize(&entry.path).unwrap_or(entry.path.clone());
+                            if added > 0 {
+                                modal.added_paths.insert(canon);
+                                modal.feedback = Some((
+                                    format!(
+                                        "✓ Added {} track{} from {}",
+                                        added,
+                                        if added == 1 { "" } else { "s" },
+                                        entry.name
+                                    ),
+                                    true,
+                                ));
+                            } else {
+                                modal.feedback = Some((
+                                    format!("No new tracks in {}", entry.name),
+                                    false,
+                                ));
+                            }
                         }
                     }
                     self.overlay = Overlay::Browser(modal);
@@ -830,7 +861,25 @@ impl App {
                 KeyCode::Char('A') => {
                     let dir = modal.current_dir.clone();
                     self.last_browse_dir = dir.clone();
-                    self.add_path(&dir);
+                    let added = self.add_path(&dir);
+                    let canon = fs::canonicalize(&dir).unwrap_or(dir.clone());
+                    if added > 0 {
+                        modal.added_paths.insert(canon);
+                        modal.feedback = Some((
+                            format!(
+                                "✓ Added {} track{} from {}",
+                                added,
+                                if added == 1 { "" } else { "s" },
+                                shorten_home(&dir)
+                            ),
+                            true,
+                        ));
+                    } else {
+                        modal.feedback = Some((
+                            format!("No new tracks in {}", shorten_home(&dir)),
+                            false,
+                        ));
+                    }
                     self.overlay = Overlay::Browser(modal);
                 }
                 KeyCode::Char('p') => {
@@ -1055,7 +1104,14 @@ impl App {
                                         modal.enter_dir(entry.path);
                                     } else {
                                         self.last_browse_dir = modal.current_dir.clone();
-                                        self.add_path(&entry.path);
+                                        let added = self.add_path(&entry.path);
+                                        let canon = fs::canonicalize(&entry.path).unwrap_or(entry.path.clone());
+                                        modal.added_paths.insert(canon);
+                                        modal.feedback = if added > 0 {
+                                            Some((format!("✓ Added {}", entry.name), true))
+                                        } else {
+                                            Some((format!("Already in playlist: {}", entry.name), false))
+                                        };
                                     }
                                 } else {
                                     self.last_click = Some((Instant::now(), idx));

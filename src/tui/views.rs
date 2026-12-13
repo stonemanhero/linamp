@@ -772,7 +772,7 @@ fn format_bytes(bytes: u64) -> String {
 }
 
 fn render_browser_modal(f: &mut Frame, app: &mut App, modal: &BrowserModal, area: Rect) {
-    let popup = centered_rect(80, 78, area);
+    let popup = centered_rect(82, 80, area);
     f.render_widget(Clear, popup);
 
     let title = format!(" Add Files / Folders — {} ", shorten_home(&modal.current_dir));
@@ -780,12 +780,22 @@ fn render_browser_modal(f: &mut Frame, app: &mut App, modal: &BrowserModal, area
     let inner = block.inner(popup);
     f.render_widget(block, popup);
 
+    let has_feedback = modal.feedback.is_some();
+    let mut constraints = vec![Constraint::Fill(1)];
+    if has_feedback {
+        constraints.push(Constraint::Length(1));
+    }
+    constraints.push(Constraint::Length(2));
+
     let chunks = Layout::default()
         .direction(Direction::Vertical)
-        .constraints([Constraint::Fill(1), Constraint::Length(2)])
+        .constraints(constraints)
         .split(inner);
 
     app.modal_list_area = chunks[0];
+
+    let existing_files: std::collections::HashSet<&std::path::Path> =
+        app.tracks.iter().map(|t| t.path.as_path()).collect();
 
     let items: Vec<ListItem> = modal
         .entries
@@ -797,15 +807,54 @@ fn render_browser_modal(f: &mut Frame, app: &mut App, modal: &BrowserModal, area
                     Span::styled(".. (parent directory)", theme::muted()),
                 ]))
             } else if entry.is_dir {
-                ListItem::new(Line::from(vec![
-                    Span::styled("  ▸ ", theme::cyan()),
-                    Span::styled(format!("{}/", entry.name), theme::cyan().add_modifier(Modifier::BOLD)),
-                ]))
+                let canon = std::fs::canonicalize(&entry.path).unwrap_or_else(|_| entry.path.clone());
+                let in_pl_count = app
+                    .tracks
+                    .iter()
+                    .filter(|t| t.folder == canon || t.folder.starts_with(&canon))
+                    .count();
+                let just_added = modal.added_paths.contains(&canon);
+                if in_pl_count > 0 || just_added {
+                    ListItem::new(Line::from(vec![
+                        Span::styled("  ✓ ", theme::running()),
+                        Span::styled(
+                            format!("{}/", entry.name),
+                            theme::cyan().add_modifier(Modifier::BOLD),
+                        ),
+                        Span::styled(
+                            format!(
+                                "  [✓ {} track{} in playlist]",
+                                in_pl_count,
+                                if in_pl_count == 1 { "" } else { "s" }
+                            ),
+                            theme::running(),
+                        ),
+                    ]))
+                } else {
+                    ListItem::new(Line::from(vec![
+                        Span::styled("  ▸ ", theme::cyan()),
+                        Span::styled(
+                            format!("{}/", entry.name),
+                            theme::cyan().add_modifier(Modifier::BOLD),
+                        ),
+                    ]))
+                }
             } else {
-                ListItem::new(Line::from(vec![
-                    Span::styled("  ♪ ", theme::running()),
-                    Span::raw(entry.name.clone()),
-                ]))
+                let canon = std::fs::canonicalize(&entry.path).unwrap_or_else(|_| entry.path.clone());
+                let is_added =
+                    existing_files.contains(canon.as_path()) || modal.added_paths.contains(&canon);
+                if is_added {
+                    ListItem::new(Line::from(vec![
+                        Span::styled("  ✓ ", theme::running()),
+                        Span::styled(entry.name.clone(), theme::running()),
+                        Span::styled("  [Added]", theme::running()),
+                    ]))
+                } else {
+                    ListItem::new(Line::from(vec![
+                        Span::styled("  ♪ ", theme::muted()),
+                        Span::raw(entry.name.clone()),
+                    ]))
+                }
             }
         })
         .collect();
@@ -813,6 +862,17 @@ fn render_browser_modal(f: &mut Frame, app: &mut App, modal: &BrowserModal, area
     let mut state = ListState::default().with_selected(Some(modal.selected));
     let list = List::new(items).highlight_style(theme::selected_row());
     f.render_stateful_widget(list, chunks[0], &mut state);
+
+    let help_chunk = if let Some((ref msg, ok)) = modal.feedback {
+        let fb_style = if ok { theme::running() } else { theme::warn() };
+        f.render_widget(
+            Paragraph::new(Line::from(Span::styled(format!(" {msg}"), fb_style))),
+            chunks[1],
+        );
+        chunks[2]
+    } else {
+        chunks[1]
+    };
 
     let help = Paragraph::new(vec![
         Line::from(vec![
@@ -836,7 +896,7 @@ fn render_browser_modal(f: &mut Frame, app: &mut App, modal: &BrowserModal, area
             Span::styled(" Close", theme::muted()),
         ]),
     ]);
-    f.render_widget(help, chunks[1]);
+    f.render_widget(help, help_chunk);
 }
 
 fn render_remove_folder_modal(
