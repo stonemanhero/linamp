@@ -225,9 +225,7 @@ fn render_idle_info(f: &mut Frame, area: Rect) {
         Line::from(vec![
             Span::styled("Press ", theme::muted()),
             Span::styled("[h]", theme::key_badge()),
-            Span::styled(" for shortcuts  ·  ", theme::muted()),
-            Span::styled("[a]", theme::key_badge()),
-            Span::styled(" to add files or folders", theme::muted()),
+            Span::styled(" for shortcuts", theme::muted()),
         ]),
     ];
 
