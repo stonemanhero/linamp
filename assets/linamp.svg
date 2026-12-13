@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2b1947"/>
+      <stop offset="100%" stop-color="#140c24"/>
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c68aff"/>
+      <stop offset="50%" stop-color="#6ed6f5"/>
+      <stop offset="100%" stop-color="#56d364"/>
+    </linearGradient>
+    <linearGradient id="barGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#56d364"/>
+      <stop offset="40%" stop-color="#6ed6f5"/>
+      <stop offset="75%" stop-color="#c68aff"/>
+      <stop offset="100%" stop-color="#f86699"/>
+    </linearGradient>
+    <linearGradient id="seekGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#56d364"/>
+      <stop offset="45%" stop-color="#6ed6f5"/>
+      <stop offset="80%" stop-color="#c68aff"/>
+      <stop offset="100%" stop-color="#f86699"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded app tile -->
+  <rect x="12" y="12" width="232" height="232" rx="48" fill="url(#bg)" stroke="url(#borderGrad)" stroke-width="6"/>
+
+  <!-- Spectrum bars -->
+  <rect x="44"  y="124" width="18" height="52" rx="6" fill="url(#barGrad)"/>
+  <rect x="72"  y="86"  width="18" height="90" rx="6" fill="url(#barGrad)"/>
+  <rect x="100" y="56"  width="18" height="120" rx="6" fill="url(#barGrad)"/>
+  <rect x="128" y="74"  width="18" height="102" rx="6" fill="url(#barGrad)"/>
+  <rect x="156" y="48"  width="18" height="128" rx="6" fill="url(#barGrad)"/>
+  <rect x="184" y="102" width="18" height="74" rx="6" fill="url(#barGrad)"/>
+
+  <!-- Peak dots -->
+  <rect x="44"  y="112" width="18" height="6" rx="3" fill="#f5c242"/>
+  <rect x="72"  y="74"  width="18" height="6" rx="3" fill="#f5c242"/>
+  <rect x="100" y="44"  width="18" height="6" rx="3" fill="#f5c242"/>
+  <rect x="128" y="62"  width="18" height="6" rx="3" fill="#f5c242"/>
+  <rect x="156" y="36"  width="18" height="6" rx="3" fill="#f5c242"/>
+  <rect x="184" y="90"  width="18" height="6" rx="3" fill="#f5c242"/>
+
+  <!-- Gradient seekbar -->
+  <rect x="44" y="198" width="168" height="12" rx="6" fill="#3a2d54"/>
+  <rect x="44" y="198" width="118" height="12" rx="6" fill="url(#seekGrad)"/>
+  <circle cx="162" cy="204" r="9" fill="#ffffff"/>
+</svg>
