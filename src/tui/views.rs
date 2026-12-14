@@ -505,46 +505,37 @@ fn render_playlist(f: &mut Frame, app: &mut App, area: Rect) {
     let inner = block.inner(area);
     f.render_widget(block, area);
 
-    if inner.height < 4 {
-        return;
-    }
+    let table_area = if app.search_active {
+        if inner.height < 4 {
+            return;
+        }
+        let chunks = Layout::default()
+            .direction(Direction::Vertical)
+            .constraints([
+                Constraint::Length(3), // Full-width Search input inside Playlist
+                Constraint::Fill(1),   // Playlist table
+            ])
+            .split(inner);
 
-    let chunks = Layout::default()
-        .direction(Direction::Vertical)
-        .constraints([
-            Constraint::Length(3), // Full-width Search input inside Playlist
-            Constraint::Fill(1),   // Playlist table
-        ])
-        .split(inner);
-
-    // Search input filling the row inside Playlist
-    let search_rect = chunks[0];
-    app.search_area = search_rect;
-    let search_block = if app.search_active {
-        theme::rounded_block_active()
-    } else {
-        theme::rounded_block()
-    };
-    let search_line = if app.search_active {
-        Line::from(vec![
-            Span::styled(" / ", theme::accent()),
+        let search_rect = chunks[0];
+        app.search_area = search_rect;
+        let search_block = theme::rounded_block_active();
+        let search_line = Line::from(vec![
+            Span::styled(" \\ ", theme::accent()),
             Span::styled(
                 format!("{}▌", app.search_query),
                 Style::default().add_modifier(Modifier::BOLD),
             ),
-        ])
-    } else if !app.search_query.is_empty() {
-        Line::from(vec![
-            Span::styled(" / ", theme::warn()),
-            Span::styled(app.search_query.clone(), theme::warn()),
-            Span::styled("  (Esc to clear)", theme::muted()),
-        ])
+        ]);
+        f.render_widget(Paragraph::new(search_line).block(search_block), search_rect);
+        chunks[1]
     } else {
-        Line::from(Span::styled(" / Search...", theme::muted()))
+        if inner.height < 2 {
+            return;
+        }
+        inner
     };
-    f.render_widget(Paragraph::new(search_line).block(search_block), search_rect);
 
-    let table_area = chunks[1];
     if app.tracks.is_empty() {
         let empty = Paragraph::new(vec![
             Line::from(""),
@@ -1052,7 +1043,7 @@ fn render_help_modal(f: &mut Frame, scroll: u16, area: Rect) {
         help_row("↑ / ↓  or  j / k", "Move selection up / down (also Mouse Wheel)"),
         help_row("PgUp / PgDn / Home / G", "Jump 10 rows or jump to top / bottom"),
         help_row("J / K  or  Shift+↑/↓", "Move selected track up / down in playlist"),
-        help_row("/  or  Click Search", "Filter / search playlist (Enter confirms, Esc clears)"),
+        help_row("\\  or  /", "Open search bar (Enter hides bar, Esc clears filter)"),
         help_row("a", "Open File & Folder Browser to add files or folders"),
         help_row("P", "Add a file or folder by typing/pasting its path"),
         help_row("d / Delete", "Remove selected track from playlist"),

@@ -19,7 +19,7 @@ fn main() {
                n / p       Next / Previous       + / - / m   Volume / Mute\n\
                a           Add Files / Folders   P           Add by Path\n\
                d           Remove Track          D           Remove Folder\n\
-               g           Switch Song Graph     /           Filter Playlist\n\
+               g           Switch Song Graph     \\ / /       Search Playlist\n\
                i           Song Info             h / ?       Help\n\
                q           Quit"
         );

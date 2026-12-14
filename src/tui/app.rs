@@ -694,7 +694,7 @@ impl App {
             KeyCode::Char('z') => self.toggle_shuffle(),
             KeyCode::Char('r') => self.cycle_repeat(),
             KeyCode::Char('g') | KeyCode::Char('v') => self.cycle_graph_mode(),
-            KeyCode::Char('/') => {
+            KeyCode::Char('\\') | KeyCode::Char('/') => {
                 self.search_active = true;
             }
             KeyCode::Esc => {

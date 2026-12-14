@@ -95,7 +95,7 @@ Press **`h`** (or **`?`**) at any time inside Linamp to open the full interactiv
 | `↑` / `↓` or `j` / `k` / Mouse Wheel | Move selection up / down |
 | `PgUp` / `PgDn` / `Home` / `G` | Jump 10 rows or jump to top / bottom |
 | `J` / `K` or `Shift+↑` / `Shift+↓` | Reorder selected track up / down |
-| `/` or Click Search bar | Filter playlist (`Enter` confirms, `Esc` clears) |
+| `\` or `/` | Open search bar (`Enter` confirms & hides bar, `Esc` clears filter & hides) |
 | `a` | Open File & Folder Browser (`Space`/`a` adds selected file/folder, `A` adds current folder) |
 | `P` | Add a file or folder by typing/pasting its path (supports `~`) |
 | `d` / `Delete` | Remove selected track from playlist |
