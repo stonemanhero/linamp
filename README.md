@@ -11,6 +11,16 @@ A fast, lightweight, distraction-free **Terminal UI (TUI)** MP3 & audio player w
 
 ---
 
+## Screenshots
+
+### Now Playing & Playlist
+![Linamp Player](assets/images/player.png)
+
+### Help Overlay (`h`)
+![Linamp Help](assets/images/help.png)
+
+---
+
 ## Supported Formats
 
 `MP3` · `FLAC` · `WAV` · `OGG` · `M4A` · `AAC` · `OPUS`
